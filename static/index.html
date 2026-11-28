@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amir Temur Shaxmati — Timurid 11×10 Chess Arena</title>
+  <link rel="stylesheet" href="/static/css/styles.css?v=2" />
+</head>
+<body>
+  <!-- MANDATORY TRAINER SELECTION GATE -->
+  <div id="trainer-gate" class="gate-overlay hidden">
+    <div class="gate-card gate-wide">
+      <div class="gate-crest">👑</div>
+      <h1 id="tg-title">O'z Ustozingizni (Trainer) tanlang</h1>
+      <p id="tg-desc" class="gate-subtitle"></p>
+      <div id="trainer-cards" class="trainer-grid"></div>
+      <div id="trainer-preview" class="trainer-preview hidden"></div>
+      <button id="confirm-trainer-btn" class="btn-gold btn-lg" disabled>Shu Ustoz bilan davom etish</button>
+    </div>
+  </div>
+
+  <!-- MANDATORY AUTH GATE (GMAIL + PASSWORD + NICKNAME) -->
+  <div id="auth-gate" class="gate-overlay hidden">
+    <div class="gate-card">
+      <div class="gate-crest">⚔️</div>
+      <h1 id="ag-title">Arenaga Kirish</h1>
+      <p id="ag-desc" class="gate-subtitle"></p>
+
+      <div class="auth-tabs">
+        <button id="tab-register" class="auth-tab active">Ro'yxatdan o'tish</button>
+        <button id="tab-login" class="auth-tab">Kirish</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div class="form-group">
+          <label id="lbl-gmail" for="auth-gmail">Gmail</label>
+          <input id="auth-gmail" type="email" placeholder="example@gmail.com" required />
+        </div>
+        <div class="form-group" id="group-nickname">
+          <label id="lbl-nickname" for="auth-nickname">Nikneym</label>
+          <input id="auth-nickname" type="text" placeholder="Temuriy_Shoh" minlength="2" maxlength="24" required />
+        </div>
+        <div class="form-group">
+          <label id="lbl-password" for="auth-password">Parol</label>
+          <input id="auth-password" type="password" placeholder="••••••••" minlength="6" required />
+        </div>
+        <div class="form-group" id="group-country">
+          <label id="lbl-country" for="auth-country">Davlat</label>
+          <select id="auth-country"></select>
+        </div>
+        <div id="auth-error" class="form-error hidden"></div>
+        <button id="auth-submit-btn" type="submit" class="btn-gold btn-lg">Ro'yxatdan o'tish</button>
+      </form>
+      <button id="auth-change-trainer" class="btn-link">🌐 Ustoz / Tilni almashtirish</button>
+    </div>
+  </div>
+
+  <!-- MAIN CHESS.COM-STYLE SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">♛</div>
+        <div>
+          <div id="brand-title" class="brand-title">Amir Temur</div>
+          <div id="brand-sub" class="brand-sub">11×10 Shatranj</div>
+        </div>
+      </div>
+
+      <div id="sidebar-profile" class="sidebar-profile"></div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="online">🌐 <span data-i18n="navPlay">Onlayn O'yin</span></button>
+        <button class="nav-btn" data-view="bots">🤖 <span data-i18n="navBots">Botlar (AI)</span></button>
+        <button class="nav-btn" data-view="friends">👥 <span data-i18n="navFriends">Do'stlar & ID</span></button>
+        <button class="nav-btn" data-view="learn">🎓 <span data-i18n="navLearn">Akademiya</span></button>
+        <button class="nav-btn" data-view="quests">📜 <span data-i18n="navQuests">Kunlik Vazifalar</span> <span id="quest-pill" class="pill">0/3</span></button>
+        <button class="nav-btn" data-view="leaderboard">🏆 <span data-i18n="navLeaderboard">Reyting (Elo)</span></button>
+      </nav>
+
+      <div id="sidebar-trainer" class="sidebar-trainer"></div>
+
+      <div class="sidebar-footer">
+        <button id="btn-switch-trainer" class="btn-ghost btn-sm">🌐 <span data-i18n="changeTrainer">Ustoz / Til</span></button>
+        <button id="btn-logout" class="btn-ghost btn-sm danger-text">⏻ <span data-i18n="logout">Chiqish</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- VIEW: ONLINE MATCHMAKING & ACTIVE GAME ARENA -->
+      <section id="view-online" class="view active">
+        <div id="online-lobby-card" class="lobby-banner">
+          <div class="lobby-info">
+            <h2 data-i18n="onlinePlayTitle">Onlayn O'yin (Teng Elo Raqib)</h2>
+            <p data-i18n="onlinePlayDesc"></p>
+            <div class="time-controls">
+              <span data-i18n="timeControl">Vaqt:</span>
+              <button class="tc-btn active" data-tc="300">5+0</button>
+              <button class="tc-btn" data-tc="600">10+0</button>
+              <button class="tc-btn" data-tc="900">15+0</button>
+            </div>
+          </div>
+          <div class="lobby-actions">
+            <button id="btn-find-match" class="btn-gold btn-lg" data-i18n="findMatchBtn">Teng Elo-li Raqib Izlash</button>
+            <div id="searching-box" class="searching-box hidden">
+              <div class="spinner"></div>
+              <div>
+                <div id="searching-text" data-i18n="searchingMsg"></div>
+                <div id="searching-timer" class="muted-small">0s</div>
+              </div>
+              <button id="btn-cancel-search" class="btn-ghost btn-sm" data-i18n="cancelSearchBtn">Bekor qilish</button>
+            </div>
+            <button id="btn-arena-fallback" class="btn-secondary hidden" data-i18n="arenaFallbackBtn"></button>
+          </div>
+        </div>
+
+        <!-- BOARD ARENA -->
+        <div id="arena-container" class="arena-grid">
+          <div class="board-column">
+            <div id="top-player-bar" class="player-bar"></div>
+            <div id="board-wrapper" class="board-wrapper"></div>
+            <div id="bottom-player-bar" class="player-bar"></div>
+          </div>
+
+          <div class="side-panel">
+            <div id="trainer-tip-card" class="trainer-tip-card">
+              <div class="tip-header">
+                <span id="tip-trainer-avatar">🔭</span>
+                <strong id="tip-trainer-name">Ustoz</strong>
+                <button id="btn-hint" class="btn-gold btn-xs" data-i18n="hintBtn">Maslahat</button>
+              </div>
+              <p id="tip-text" class="tip-text"></p>
+              <div id="selected-piece-info" class="piece-info-box hidden"></div>
+            </div>
+
+            <div class="panel-box moves-box">
+              <div class="panel-header">
+                <span data-i18n="movesTitle">Yurishlar</span>
+                <span id="turn-badge" class="turn-badge">Oqlar yurishi</span>
+              </div>
+              <div id="move-list" class="move-list"></div>
+            </div>
+
+            <div class="panel-box chat-box">
+              <div id="chat-log" class="chat-log"></div>
+              <form id="chat-form" class="chat-form">
+                <input id="chat-input" type="text" maxlength="200" />
+                <button type="submit" class="btn-secondary btn-sm" data-i18n="sendBtn">Yuborish</button>
+              </form>
+            </div>
+
+            <div class="board-controls">
+              <button id="btn-flip" class="btn-ghost btn-sm" data-i18n="flipBtn">Aylantirish</button>
+              <button id="btn-draw" class="btn-ghost btn-sm" data-i18n="drawBtn">Durang</button>
+              <button id="btn-resign" class="btn-danger btn-sm" data-i18n="resignBtn">Taslim bo'lish</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: BOTS -->
+      <section id="view-bots" class="view">
+        <div class="section-header">
+          <h2 data-i18n="botsTitle">Turli Darajadagi Botlar</h2>
+          <p data-i18n="botsDesc"></p>
+        </div>
+        <div id="bots-grid" class="cards-grid"></div>
+      </section>
+
+      <!-- VIEW: FRIENDS & ID -->
+      <section id="view-friends" class="view">
+        <div class="section-header">
+          <h2 data-i18n="friendsTitle">Do'stlar & Shaxsiy ID</h2>
+          <p data-i18n="friendsDesc"></p>
+        </div>
+
+        <div class="friends-top-grid">
+          <div class="panel-box">
+            <h3 data-i18n="yourId">Sizning ID</h3>
+            <div class="id-display-row">
+              <code id="my-player-id-big" class="big-id">AT-000000</code>
+              <button id="btn-copy-id" class="btn-gold btn-sm" data-i18n="copyId">Nusxalash</button>
+            </div>
+            <form id="add-friend-form" class="inline-form">
+              <input id="friend-query-input" type="text" required />
+              <button type="submit" class="btn-secondary" data-i18n="addFriendBtn">Qo'shish</button>
+            </form>
+          </div>
+
+          <div class="panel-box">
+            <h3 data-i18n="createRoomBtn">Taklif Kodi</h3>
+            <div class="id-display-row">
+              <button id="btn-create-room" class="btn-gold btn-sm" data-i18n="createRoomBtn">Kod Yaratish</button>
+              <code id="invite-code-display" class="big-id hidden"></code>
+            </div>
+            <form id="join-room-form" class="inline-form">
+              <input id="join-room-input" type="text" required />
+              <button type="submit" class="btn-secondary" data-i18n="joinRoomBtn">Kirish</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="friends-list" class="friends-list"></div>
+      </section>
+
+      <!-- VIEW: ACADEMY (SELF-TEACHING SYSTEM) -->
+      <section id="view-learn" class="view">
+        <div class="section-header">
+          <h2 data-i18n="learnTitle">O'zi O'rgatadigan Sistema</h2>
+          <p data-i18n="learnDesc"></p>
+        </div>
+        <div class="academy-layout">
+          <div id="lessons-list" class="lessons-list"></div>
+          <div id="lesson-stage" class="lesson-stage">
+            <div id="lesson-prompt-box" class="lesson-prompt-box"></div>
+            <div id="lesson-board-wrapper" class="board-wrapper compact"></div>
+            <div id="lesson-feedback" class="lesson-feedback"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: DAILY SIDE QUESTS -->
+      <section id="view-quests" class="view">
+        <div class="section-header">
+          <h2 data-i18n="questsTitle">Kunlik Side Questlar</h2>
+          <p data-i18n="questsDesc"></p>
+        </div>
+        <div id="quests-limit-bar" class="quests-limit-bar"></div>
+        <div id="quests-grid" class="quests-grid"></div>
+      </section>
+
+      <!-- VIEW: LEADERBOARD -->
+      <section id="view-leaderboard" class="view">
+        <div class="section-header">
+          <h2 data-i18n="leaderboardTitle">Jahon Elo Reytingi</h2>
+        </div>
+        <div class="panel-box">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>ID</th>
+                <th>W / D / L</th>
+                <th>Elo</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="gate-overlay hidden">
+    <div class="gate-card">
+      <div id="go-icon" class="gate-crest">🏆</div>
+      <h2 id="go-title">O'yin Tugadi</h2>
+      <p id="go-reason" class="gate-subtitle"></p>
+      <div id="go-elo-box" class="elo-change-box hidden"></div>
+      <div class="modal-actions">
+        <button id="go-play-again" class="btn-gold" data-i18n="playAgainBtn">Yana O'ynash</button>
+        <button id="go-close" class="btn-secondary" data-i18n="backLobbyBtn">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INCOMING FRIEND CHALLENGE MODAL -->
+  <div id="challenge-modal" class="gate-overlay hidden">
+    <div class="gate-card">
+      <div class="gate-crest">⚔️</div>
+      <h2 id="ch-title">Do'st Chaqiruvi!</h2>
+      <p id="ch-desc" class="gate-subtitle"></p>
+      <div class="modal-actions">
+        <button id="ch-accept" class="btn-gold">Qabul qilish</button>
+        <button id="ch-decline" class="btn-ghost">Rad etish</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/static/js/engine.js?v=2"></script>
+  <script src="/static/js/ai.js?v=2"></script>
+  <script src="/static/js/svg_pieces.js?v=2"></script>
+  <script src="/static/js/i18n.js?v=2"></script>
+  <script src="/static/js/academy.js?v=2"></script>
+  <script src="/static/js/app.js?v=2"></script>
+</body>
+</html>
